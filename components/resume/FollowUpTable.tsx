@@ -30,7 +30,6 @@ import { NoteCell } from '@/components/resume/NoteCell'
 import { InlineTimeEdit } from '@/components/resume/InlineTimeEdit'
 import { ContactResultSelector } from '@/components/resume/ContactResultSelector'
 import { TagEditPopover, TagBadgeList } from '@/components/resume/TagEditPopover'
-import { contactResultLabel } from '@/lib/constants/contact-result'
 import { formatDateTime } from '@/lib/utils/date'
 import {
   FORWARD_TRANSITIONS,

@@ -62,7 +62,6 @@ function ResumeListPageInner() {
   const activeTab: TabType = validTabs.includes(tabParam as TabType) ? (tabParam as TabType) : 'all'
 
   const status = searchParams.get('status') || 'ALL'
-  const screenedStatus = searchParams.get('screenedStatus') || 'ALL'
   const positionId = searchParams.get('positionId') || ''
   const resumeSourceId = searchParams.get('resumeSourceId') || ''
   const emailConfigId = searchParams.get('emailConfigId') || ''
@@ -114,15 +113,12 @@ function ResumeListPageInner() {
   }, [router, searchParams, activeTab])
 
   const setStatus = useCallback((v: string) => updateParams({ status: v, page: '' }), [updateParams])
-  const setScreenedStatus = useCallback((v: string) => updateParams({ screenedStatus: v, page: '' }), [updateParams])
   const setPositionId = useCallback((v: string) => updateParams({ positionId: v, page: '' }), [updateParams])
   const setResumeSourceId = useCallback((v: string) => updateParams({ resumeSourceId: v, page: '' }), [updateParams])
   const setEmailConfigId = useCallback((v: string) => updateParams({ emailConfigId: v, page: '' }), [updateParams])
   const setSearch = useCallback((v: string) => updateParams({ search: v, page: '' }), [updateParams])
   const setDateFrom = useCallback((v: string) => updateParams({ dateFrom: v, page: '' }), [updateParams])
   const setDateTo = useCallback((v: string) => updateParams({ dateTo: v, page: '' }), [updateParams])
-  const setSortBy = useCallback((v: string) => updateParams({ sortBy: v }), [updateParams])
-  const setSortOrder = useCallback((v: 'asc' | 'desc') => updateParams({ sortOrder: v }), [updateParams])
   const setPage = useCallback((v: number) => updateParams({ page: v > 1 ? String(v) : '' }), [updateParams])
   const setPageSize = useCallback((size: number) => updateParams({ pageSize: String(size), page: '' }), [updateParams])
 
@@ -154,10 +150,8 @@ function ResumeListPageInner() {
   const [screenAllDialogOpen, setScreenAllDialogOpen] = useState(false)
   const [batchScreening, setBatchScreening] = useState(false)
   const [batchReparsing, setBatchReparsing] = useState(false)
-  const [batchParsing, setBatchParsing] = useState(false)
   const [assigningId, setAssigningId] = useState<string | null>(null)
   const [matchingId, setMatchingId] = useState<string | null>(null)
-  const [reparsingId, setReparsingId] = useState<string | null>(null)
   const [batchMatching, setBatchMatching] = useState(false)
 
   // Multi-select
@@ -441,51 +435,6 @@ function ResumeListPageInner() {
       toast.error(msg)
     } finally {
       setBatchMatching(false)
-    }
-  }
-
-  const handleParse = async (resumeId: string) => {
-    setReparsingId(resumeId)
-    try {
-      const res = await fetch('/api/resumes/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resumeId }),
-      })
-      const json = await res.json()
-      if (json.error) throw new Error(json.error)
-      toast.success('已加入解析队列')
-      loadResumes()
-    } catch (err: unknown) {
-      const msg = apiErrorMessage(err, '解析失败，请稍后重试')
-      toast.error(msg)
-    } finally {
-      setReparsingId(null)
-    }
-  }
-
-  const handleBatchParse = async () => {
-    if (selectedIds.size === 0) {
-      toast.warning('请先选择要解析的简历')
-      return
-    }
-    setBatchParsing(true)
-    try {
-      const res = await fetch('/api/resumes/batch-parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resumeIds: Array.from(selectedIds) }),
-      })
-      const json = await res.json()
-      if (json.error) throw new Error(json.error)
-      toast.success(`已加入解析队列: ${json.queued} 份简历`)
-      setSelectedIds(new Set())
-      loadResumes()
-    } catch (err: unknown) {
-      const msg = apiErrorMessage(err, '批量解析失败，请稍后重试')
-      toast.error(msg)
-    } finally {
-      setBatchParsing(false)
     }
   }
 

@@ -5,30 +5,12 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  RefreshCw,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  FileText,
-  User,
-  Calendar,
-  Activity,
-  TrendingUp,
-  Zap,
-  Trash2,
-  RotateCcw,
-  StopCircle,
-} from 'lucide-react'
+import { RefreshCw, ChevronDown, ChevronUp, Download, Clock, CheckCircle2, AlertCircle, Loader2, FileText, Calendar, Activity, TrendingUp, Zap, Trash2, RotateCcw, StopCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { SegmentedProgress } from '@/components/ui/segmented-progress'
 import { formatMonthDayTime, formatDateTimeFull } from '@/lib/utils/date'
-import type { BatchDetail, BatchResumeItem, TaskBatch } from '@/types/task-batch'
+import type { BatchDetail, TaskBatch } from '@/types/task-batch'
 import { statusConfig } from '@/components/resume/TaskBatchStatus'
 import { apiErrorMessage } from '@/lib/utils/api-message'
 

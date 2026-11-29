@@ -2,22 +2,13 @@
 
 import { PageSkeleton } from '@/components/ui/page-skeleton'
 import { useEffect, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { ResumePageShell } from '@/components/resume/PageShell'
 import { InlineEditCard } from '@/components/resume/InlineEditCard'
-import {
-  Loader2,
-  Plus,
-  Pencil,
-  Trash2,
-  Save,
-  X,
-  FileText,
-  Tag,
-} from 'lucide-react'
+import { Loader2, Plus, Pencil, Trash2, Save, FileText, Tag } from 'lucide-react'
 import { toast } from 'sonner'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { apiErrorMessage } from '@/lib/utils/api-message'

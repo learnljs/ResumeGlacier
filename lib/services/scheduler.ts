@@ -33,7 +33,7 @@ function writeLog(level: 'INFO' | 'ERROR', message: string, data?: Record<string
 }
 
 // 执行邮件获取任务（force 参数保留以兼容手动触发 API，全天候调度下恒不跳过）
-export async function executeFetchTask(force = false) {
+export async function executeFetchTask(_force = false) {
   const taskStart = new Date()
   const taskId = `fetch-${taskStart.getTime()}`
 

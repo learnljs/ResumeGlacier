@@ -180,7 +180,6 @@ export function detectTagsFromStructuredData(data: StructuredDataForTags): strin
   // --- 工作经历统计（按 type 区分） ---
   let formalJobCount = 0
   let formalWorkYears = 0
-  let hasInternship = false
   const allPositions: string[] = []
   const allDescriptions: string[] = []
   const allCompanies: string[] = []
@@ -197,7 +196,6 @@ export function detectTagsFromStructuredData(data: StructuredDataForTags): strin
     allCompanies.push(company)
 
     if (type === 'internship') {
-      hasInternship = true
       continue
     }
 

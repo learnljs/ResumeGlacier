@@ -18,7 +18,7 @@ const nextConfig = {
     'tsx'
   ],
   turbopack: {},
-  webpack: (config, { isServer, webpack }) => {
+  webpack: (config, { isServer, webpack: _webpack }) => {
     if (!isServer) {
       // 客户端构建时禁止 canvas
       config.resolve.alias = config.resolve.alias || {}

@@ -36,7 +36,7 @@ export function CandidatePhoto({ resumeId, photoUrl, name, className = '' }: Can
       } else {
         window.location.reload()
       }
-    } catch (err) {
+    } catch (_err) {
       setError('网络错误')
     } finally {
       setLoading(false)

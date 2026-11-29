@@ -4,7 +4,6 @@
  */
 
 import { createServer } from 'node:http'
-import { createRequire } from 'node:module'
 
 // 在任何其他代码之前设置 polyfill
 const { createRequire: cr } = require('module')

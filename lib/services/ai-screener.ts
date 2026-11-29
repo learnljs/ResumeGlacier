@@ -268,7 +268,7 @@ const TAG_CATEGORY_MAP: Record<string, string> = {
 }
 
 /** 为简历应用 AI 识别的标签 */
-async function applyAITags(resumeId: string, tagNames: string[]) {
+async function _applyAITags(resumeId: string, tagNames: string[]) {
   // 仅当已有跟进记录时才打标签（不自动创建跟进记录）
   const record = await prisma.followUpRecord.findFirst({ where: { resumeId } })
   if (!record) return

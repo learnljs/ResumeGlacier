@@ -15,13 +15,8 @@ import { ResumePageShell } from '@/components/resume/PageShell'
 import { InlineEditCard } from '@/components/resume/InlineEditCard'
 import { HR_FIELDS, HR_FIELD_MAP } from '@/lib/constants/webhook-fields'
 import type { HrFieldDef } from '@/lib/constants/webhook-fields'
-import {
-  TRANSFORM_TYPES,
-  TRANSFORM_TYPE_LABELS,
-  TARGET_FIELD_TYPES,
-  UNSUPPORTED_TARGET_FIELD_TYPES,
-} from '@/lib/constants/webhook-fields'
-import type { TransformType, TargetFieldType } from '@/lib/constants/webhook-fields'
+import { TRANSFORM_TYPES, TRANSFORM_TYPE_LABELS, TARGET_FIELD_TYPES } from '@/lib/constants/webhook-fields'
+import type { TransformType } from '@/lib/constants/webhook-fields'
 import { apiErrorMessage } from '@/lib/utils/api-message'
 
 // ========== 类型 ==========

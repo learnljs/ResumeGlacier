@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import {
-  DEFAULT_CONFIG_KEY,
-  WEBHOOK_URL_FIELD,
-} from '@/lib/constants/webhook-fields'
 import { webhookErrorResponse } from '@/lib/services/webhook-error'
 
 /**

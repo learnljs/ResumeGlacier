@@ -94,8 +94,6 @@ const SHORT_LINE_THRESHOLD = 30
 /**
  * 十六进制乱码模式（检测Base64编码或十六进制字符串）
  */
-const HEX_GIBBERISH_PATTERN = /^[a-f0-9+/=]+$/i
-const HEX_CHARS_ONLY = /^[a-f0-9]+$/i
 
 /**
  * 检测是否为十六进制乱码的阈值

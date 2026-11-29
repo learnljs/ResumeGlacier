@@ -136,7 +136,6 @@ export function InlineTimeEdit({
 
     // 保存
     setSaving(true)
-    const previousValue = value
     try {
       await apiPatch(`/api/follow-up/records/${recordId}`, { [field]: trimmed || null }, {
         fallbackMessage: '保存失败',

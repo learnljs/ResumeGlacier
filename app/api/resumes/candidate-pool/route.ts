@@ -76,12 +76,6 @@ export async function POST(request: NextRequest) {
         return false
       }
 
-      // 从结构化数据提取展示字段
-      const education = (data.education || []) as Array<{
-        school?: string; degree?: string; major?: string; startDate?: string; endDate?: string
-      }>
-      const highestEdu = getHighestEducation(education)
-
       return conditions ? matchesHardConditions(data, conditions) : true
     })
 

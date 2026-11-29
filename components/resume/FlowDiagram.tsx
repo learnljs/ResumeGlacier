@@ -96,7 +96,7 @@ function ForwardNodeCard({ status, reached, stayed }: FlowNodeData) {
 }
 
 /** 分支卡：顶部色条 / 状态名 / 流出数量（不标停留） */
-function BranchCard({ from, to, count }: FlowBranchData) {
+function BranchCard({ from: _from, to, count }: FlowBranchData) {
   const variant = BRANCH_VARIANTS[branchVariant(to)]
   return (
     <div className="w-[80px] shrink-0 overflow-hidden rounded-lg border bg-background shadow-sm transition-all hover:shadow-md">

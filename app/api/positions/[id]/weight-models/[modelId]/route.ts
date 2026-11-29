@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { apiErrorResponse } from '@/lib/services/api-error'
-import { WEIGHT_MODEL_CATEGORIES } from '@/lib/constants/evaluation'
 import { autoCalculateScores } from '@/lib/services/evaluation-service'
 
 /**

@@ -28,7 +28,6 @@ async function renderPdfPageToImage(
   const page = await pdfDoc.getPage(pageIndex + 1)
 
   // 计算缩放比例 (96 DPI 为基准)
-  const viewport = page.getViewport({ scale: 1 })
   const scale = (dpi / 96)
   const scaledViewport = page.getViewport({ scale })
 
@@ -216,7 +215,7 @@ export async function ocrPdfPages(
  */
 export async function ocrImage(
   buffer: Buffer,
-  options: OcrOptions = {}
+  _options: OcrOptions = {}
 ): Promise<{ text: string; confidence: number }> {
   let worker: Awaited<ReturnType<typeof import('tesseract.js').createWorker>>
   try {

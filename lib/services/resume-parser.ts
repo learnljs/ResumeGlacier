@@ -2,7 +2,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { analyzeTextQuality } from './text-quality-detector'
 import { resolveLocalFilePath } from '@/lib/utils/file-path'
-import type { ParseResult, ParseOptions, ItemProgress, FragmentationStats } from '@/types/resume'
+import type { ParseResult, ParseOptions, FragmentationStats } from '@/types/resume'
 
 export async function parseResume(
   filePath: string,
@@ -572,9 +572,8 @@ async function extractAndSavePhoto(
 ): Promise<string | null> {
   // 动态导入 sharp（用于图片处理）
   const sharp = await import('sharp')
-  const { extractPhotoFromPdf, savePhoto } = await import('./pdf-image-extractor')
-  const path = await import('path')
-
+  const { extractPhotoFromPdf } = await import('./pdf-image-extractor')
+  
   let photoBuffer: Buffer | null = null
 
   if (fileType === 'pdf') {

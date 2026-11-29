@@ -1,21 +1,14 @@
 'use client'
 
 import { useEffect, useState, useCallback, Suspense, useMemo, useRef } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { RefreshCw, Download } from 'lucide-react'
 import { toast } from 'sonner'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
-import Link from 'next/link'
 import { useScrollPosition } from '@/lib/hooks/use-scroll-position'
 import { useFollowUpExport } from '@/lib/hooks/use-follow-up-export'
 import { useFollowUpUrlState } from '@/lib/hooks/use-follow-up-url-state'
 import { ResumePageShell } from '@/components/resume/PageShell'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { UnsuitableDialog } from '@/components/resume/UnsuitableDialog'
 import { FollowUpFilterBar } from '@/components/resume/FollowUpFilterBar'
 import { ScheduleDialog, HireDialog, ResignDialog, NoteDialog, ReasonEditDialog, RollbackDialog, InterviewEndDialog, ExportDialog } from '@/components/resume/FollowUpDialogs'
@@ -45,8 +38,6 @@ import { apiErrorMessage } from '@/lib/utils/api-message'
 // ==================== 主组件 ====================
 
 function FollowUpPageInner() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
 
   // 查询状态（URL 解析 + 筛选草稿 + 写回）统一由 hook 管理
   const {
@@ -156,7 +147,6 @@ function FollowUpPageInner() {
       pendingRestoreRef.current = null
     }
   }, [loading, restoreScrollPos])
-
 
   // 加载数据
   const loadRecords = useCallback(async () => {

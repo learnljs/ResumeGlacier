@@ -1,16 +1,8 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/select'
-import {
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
-  X,
-  Plus,
-  GripVertical,
-} from 'lucide-react'
+import { ArrowUp, ArrowDown, ArrowUpDown, X, Plus, GripVertical } from 'lucide-react'
 
 export interface SortCondition {
   key: string

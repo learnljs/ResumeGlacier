@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Pencil, Loader2, X, Check, Bot, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'

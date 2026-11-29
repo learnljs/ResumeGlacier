@@ -447,7 +447,7 @@ function extractYear(dateStr: string | null | undefined): number | null {
  */
 export function getEffectiveGradYear(
   education: Array<{ degree?: string; startDate?: string; endDate?: string }>,
-  currentYear: number
+  _currentYear: number
 ): number | null {
   if (education.length === 0) return null
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { apiErrorResponse } from '@/lib/services/api-error'
-import { encrypt, decrypt } from '@/lib/services/encryption'
+import { encrypt } from '@/lib/services/encryption'
 
 export async function GET(
   _request: NextRequest,

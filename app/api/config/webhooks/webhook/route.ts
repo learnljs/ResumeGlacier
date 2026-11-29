@@ -1,15 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { testConnection } from '@/lib/services/webhook-delivery-client'
-import {
-  loadStoredWebhookUrl,
-  saveWebhookUrl,
-} from '@/lib/services/webhook-integration-store'
-import {
-  DEFAULT_CONFIG_KEY,
-  WEBHOOK_URL_FIELD,
-  TARGET_FIELD_TYPES,
-} from '@/lib/constants/webhook-fields'
+import { loadStoredWebhookUrl, saveWebhookUrl } from '@/lib/services/webhook-integration-store'
+import { DEFAULT_CONFIG_KEY, WEBHOOK_URL_FIELD } from '@/lib/constants/webhook-fields'
 import { webhookErrorResponse } from '@/lib/services/webhook-error'
 
 /**

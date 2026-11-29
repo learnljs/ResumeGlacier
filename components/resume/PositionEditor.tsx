@@ -5,12 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
-import {
-  Loader2, Save, ArrowLeft, Ban, Play, Trash2, AlertTriangle,
-  Briefcase, FileText, Tag, Hash, Building2, Info, ShieldCheck,
-  Sparkles,
-} from 'lucide-react'
+import { Loader2, Save, ArrowLeft, Ban, Play, Trash2, AlertTriangle, Briefcase, FileText, Tag, Hash, Building2, Info, ShieldCheck, Sparkles } from 'lucide-react'
 import { WeightModelEditor } from './WeightModelEditor'
 import { toast } from 'sonner'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
