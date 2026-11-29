@@ -1,5 +1,7 @@
 # UI 重新设计 — 迭代方案文档
 
+> ⚠️ **状态归档（2026-11-29 核查）**：本文档大部分条目已落地——B12 令牌化完成（硬编码色 281→2 处，`dark:` 死代码已清）、A 档五项全部完成（见 `ui视觉升级建议.md` 对应编号）、深浅色主题已上线（ThemeToggle，见 `components/ThemeToggle.tsx`）、system-config 全部表单页已套 `ResumePageShell`、移动端横向溢出已清零（375px 实测 9 页 0 溢出）。**历史遗留修正**：§1.3 提到的「邮箱状态页 `/resume/system-config/email-status`」全仓不存在（该页已下线，卡片流改造不适用于此路由）；§4 决策 #2「系统配置不加内部 tab」的前提已过时（tab 导航早已实现）。本文档仅作历史方案留档，**新迭代以代码实况为准**。
+
 > **项目**：ResumeGlacier（简历智能筛选系统）
 > **当前主题**：石墨（极简 · 高级，唯一主题）
 > **文档定位**：重构批次 **B12（UI 令牌化 + 响应式）** 的执行子文档（对应 `docs/refactor-audit.md` §5 批次计划第 14 项）。**令牌口径以 `app/globals.css` 的 `:root` + `tailwind.config.ts` 为准**，与 `docs/refactor-audit.md` §5 B12、`.claude/skills/refactor.md` 第 4 章保持一致。

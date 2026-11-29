@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
 import { Loader2, Wifi, Plus, Trash2, FileJson, Pencil, Save, X } from 'lucide-react'
+import { ResumePageShell } from '@/components/resume/PageShell'
 import { InlineEditCard } from '@/components/resume/InlineEditCard'
 import { HR_FIELDS, HR_FIELD_MAP } from '@/lib/constants/webhook-fields'
 import type { HrFieldDef } from '@/lib/constants/webhook-fields'
@@ -470,7 +471,8 @@ export default function WebhookConfigPage() {
   )
 
   return (
-    <div className="p-6 max-w-4xl space-y-6">
+    <ResumePageShell>
+      <div className="max-w-5xl space-y-6">
       {/* ===== Webhook 配置区 ===== */}
       <div>
         <h2 className="text-2xl font-bold">Webhook 集成配置</h2>
@@ -654,5 +656,6 @@ export default function WebhookConfigPage() {
       {/* 导入弹窗 */}
       {importDialog}
     </div>
+    </ResumePageShell>
   )
 }

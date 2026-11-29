@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ArrowLeft, Ban, Play, Trash2, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ResumePageShell } from '@/components/resume/PageShell'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -101,7 +102,8 @@ export default function DisabledPositionsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <ResumePageShell>
+      <div className="max-w-5xl space-y-6">
       <div className="flex items-center gap-3">
         <Link href="/resume/system-config/positions">
           <Button variant="ghost" size="icon">
@@ -178,5 +180,6 @@ export default function DisabledPositionsPage() {
         </div>
       )}
     </div>
+    </ResumePageShell>
   )
 }

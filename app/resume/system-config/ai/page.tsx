@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
+import { ResumePageShell } from '@/components/resume/PageShell'
 import { InlineEditCard } from '@/components/resume/InlineEditCard'
 import {
   Loader2,
@@ -249,7 +250,8 @@ export default function AIConfigPage() {
   const presetModels = currentPreset?.models || []
 
   return (
-    <div className="p-6 max-w-3xl space-y-6">
+    <ResumePageShell>
+      <div className="max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">AI 模型配置</h2>
@@ -662,5 +664,6 @@ export default function AIConfigPage() {
         </div>
       )}
     </div>
+    </ResumePageShell>
   )
 }

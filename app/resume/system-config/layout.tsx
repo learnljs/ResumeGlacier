@@ -25,18 +25,19 @@ export default function SystemConfigLayout({
   return (
     <div>
       <div className="border-b bg-card/50">
-        <div className="px-6 pt-6 pb-0">
+        <div className="px-4 sm:px-6 pt-6 pb-0">
           <h2 className="text-2xl font-bold">系统配置</h2>
           <p className="text-sm text-muted-foreground mt-1 mb-4">
             管理邮箱收取、AI模型、简历来源、职位信息与可登录人员
           </p>
-          <nav className="flex gap-1 -mb-px">
+          {/* 手机上 tab 一行放不下：横向滑动，隐藏滚动条 */}
+          <nav className="flex gap-1 -mb-px overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => (
               <Link
                 key={tab.href}
                 href={tab.href}
                 className={cn(
-                  'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors',
+                  'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0',
                   pathname.startsWith(tab.href)
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30'

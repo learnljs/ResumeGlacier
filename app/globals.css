@@ -198,3 +198,11 @@
     display: none;
   }
 }
+
+/* 行内代码长串自动换行，避免手机端横向溢出；代码块（pre）不受影响，自带横向滚动 */
+@layer base {
+  .prose :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

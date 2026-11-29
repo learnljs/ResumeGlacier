@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { ResumePageShell } from '@/components/resume/PageShell'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { apiErrorMessage } from '@/lib/utils/api-message'
 
@@ -194,7 +195,8 @@ export default function StaffPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
+    <ResumePageShell>
+      <div className="max-w-5xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-medium">人员管理</h3>
@@ -384,5 +386,6 @@ export default function StaffPage() {
         </>
       )}
     </div>
+    </ResumePageShell>
   )
 }

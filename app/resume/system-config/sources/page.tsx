@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { ResumePageShell } from '@/components/resume/PageShell'
 import { InlineEditCard } from '@/components/resume/InlineEditCard'
 import {
   Loader2,
@@ -133,7 +134,8 @@ export default function SourcesPage() {
   }
 
   return (
-    <div className="p-6 max-w-3xl space-y-6">
+    <ResumePageShell>
+      <div className="max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">简历来源</h2>
@@ -360,5 +362,6 @@ export default function SourcesPage() {
         </div>
       )}
     </div>
+    </ResumePageShell>
   )
 }

@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { ResumePageShell } from '@/components/resume/PageShell'
 import { EmailConfigForm } from '@/components/resume/EmailConfigForm'
 import {
   Loader2,
@@ -321,7 +322,8 @@ export default function EmailConfigPage() {
   }
 
   return (
-    <div className="p-6 max-w-3xl space-y-6">
+    <ResumePageShell>
+      <div className="max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">邮箱配置</h2>
@@ -485,5 +487,6 @@ export default function EmailConfigPage() {
         </CardContent>
       </Card>
     </div>
+    </ResumePageShell>
   )
 }
