@@ -2,7 +2,7 @@
 
 > ⚠️ **状态归档（2026-11-29 核查）**：本文档的执行情况——
 > • **已完成**：A 档全部 5 项（A1 分段刻度 `ScoreBar.tsx` / A2 sparkline / A3 Skeleton+EmptyState / A4 卡片色条 / A5 侧边栏降噪）、B 档全部 5 项（趋势图面积渐变+均值线 / 双层环 / 5 格点阵与维度条 / 表格冻结列 / `SegmentedProgress` 分段进度）、C3 chart 令牌注册、C4 数字排版（15 文件）。
-> • **未做（仍待拍板）**：C1 指挥台横幅、C2 底色光晕。
+> • **全部完成（2026-11-29 二次核查更正）**：A 档 5 项、B 档 5 项、C3、C4 已完成；**C1/C2 也早已实现**——提交 `2f58945 feat(C1+C2)` 把看板页头做成渐变+网格纹理的指挥台横幅（`DashboardView.tsx` 的 `.bg-grid-faint` / `BannerMetric`），页面底色光晕挂在 `app/resume/layout.tsx` 的 `.app-canvas`（`globals.css` 双层径向光晕）。此前文档标「待拍板」是文档未随实现更新，非真实待办。
 > • **已过时**：§五「不要做深色模式」——深浅色主题已于 2026-11-15 上线（`ThemeToggle` + 完整 `.dark` 令牌），§六-2 的 `dark:` 死代码也已随令牌化清零。
 > 详见 `.workbuddy/memory/2026-11-13.md` 第五节的逐项提交记录。
 
