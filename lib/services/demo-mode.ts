@@ -143,7 +143,8 @@ interface DemoResume {
     status: 'CONTACTING' | 'INTERVIEW_SCHEDULED' | 'INTERVIEWED' | 'OFFER_SENT' | 'UNSUITABLE'
     contacted: 'NOT_CONTACTED' | 'CONTACTED' | 'CONTACT_FAILED'
     note?: string
-    interviewTime?: string
+    /** 面试时间：距今天数（正数为未来），播种时换算成具体时间，避免硬编码日期过期 */
+    interviewInDays?: number
     rejectReason?: string
   }
 }
@@ -161,7 +162,7 @@ const RESUMES: DemoResume[] = [
       projects: ['商城首页性能专项', '组件库 2.0', '前端监控平台'],
       hidden: [4, 4, 5, 5],
     },
-    followUp: { status: 'INTERVIEW_SCHEDULED', contacted: 'CONTACTED', interviewTime: '2026-11-18 14:00', note: '一面已约，重点问性能优化方案' },
+    followUp: { status: 'INTERVIEW_SCHEDULED', contacted: 'CONTACTED', interviewInDays: 2, note: '一面已约，重点问性能优化方案' },
   },
   {
     name: '李娜', email: 'lina@example.com', phone: '13800000002', fileName: '李娜-全栈开发.pdf',
@@ -252,6 +253,79 @@ const RESUMES: DemoResume[] = [
       hidden: [3, 4, 3, 3],
     },
     followUp: { status: 'CONTACTING', contacted: 'CONTACT_FAILED', note: '电话未接通，明天再试' },
+  },
+  {
+    name: '高峰', email: 'gaofeng@example.com', phone: '13800000013', fileName: '高峰-高级前端工程师.pdf',
+    position: '高级前端工程师', status: 'SCREENED', initialScore: 92, daysAgo: 1,
+    subject: '应聘：高级前端工程师（内推）',
+    evaluation: {
+      summary: '7 年前端经验，微前端与性能优化双主线，带过 5 人小组。',
+      strengths: ['微前端方案落地到 8 条业务线', '首屏性能专项有完整量化数据', '有团队 code review 机制建设经验'],
+      weaknesses: ['Node 后端经验较浅'],
+      tags: ['React', '微前端', '性能优化'],
+      projects: ['微前端基座', '首屏性能专项', '研发效能平台'],
+      hidden: [5, 4, 4, 5],
+    },
+  },
+  {
+    name: '林雪', email: 'linxue@example.com', phone: '13800000014', fileName: '林雪-产品设计师.pdf',
+    position: '产品设计师', status: 'SCREENED', initialScore: 85, daysAgo: 2,
+    subject: '产品设计师应聘 - 作品集',
+    evaluation: {
+      summary: '6 年设计经验，B 端与 C 端都覆盖，设计系统落地案例完整。',
+      strengths: ['设计系统组件覆盖 60+', '有完整用户研究与数据验证流程'],
+      weaknesses: ['前端实现能力一般，需与研发配合'],
+      tags: ['Figma', '设计系统', '用户研究'],
+      projects: ['SaaS 设计系统', '工作台改版', '移动端体验专项'],
+      hidden: [4, 5, 4, 4],
+    },
+  },
+  {
+    name: '何俊', email: 'hejun@example.com', phone: '13800000015', fileName: '何俊-全栈工程师.pdf',
+    position: '全栈工程师', status: 'SCREENED', initialScore: 78, daysAgo: 3,
+    subject: '求职：全栈工程师',
+    evaluation: {
+      summary: '5 年全栈，Node + React 主力，有从 0 到 1 交付经验。',
+      strengths: ['独立交付过完整 SaaS 模块', '熟悉 CI/CD 与容器化部署'],
+      weaknesses: ['大型系统架构经验不足'],
+      tags: ['Node.js', 'React', 'Docker'],
+      projects: ['客户门户', '自动化部署流水线'],
+      hidden: [4, 4, 4, 4],
+    },
+    followUp: { status: 'INTERVIEWED', contacted: 'CONTACTED', note: '一面完成，技术面反馈积极，待 HR 面' },
+  },
+  {
+    name: '唐蕊', email: 'tangrui@example.com', phone: '13800000016', fileName: '唐蕊-产品设计师.pdf',
+    position: '产品设计师', status: 'PENDING', initialScore: null, daysAgo: 4,
+    subject: '应聘产品设计师',
+  },
+  {
+    name: '徐宁', email: 'xuning@example.com', phone: '13800000017', fileName: '徐宁-全栈工程师.docx',
+    position: '全栈工程师', status: 'SCREENING', initialScore: null, daysAgo: 5,
+    subject: '社招投递 - 全栈工程师',
+  },
+  {
+    name: '马超', email: 'machao@example.com', phone: '13800000018', fileName: '马超-前端工程师.pdf',
+    position: '高级前端工程师', status: 'SCREENED', initialScore: 45, daysAgo: 5,
+    subject: '前端工程师申请',
+    evaluation: {
+      summary: '4 年前端业务开发，交付稳定但缺少复杂场景与技术深度。',
+      strengths: ['组件化改造有落地', '跨团队协作顺畅'],
+      weaknesses: ['性能优化无量化案例', '工程化建设参与度低'],
+      tags: ['Vue', '业务开发'],
+      projects: ['CRM 前台重构', '活动页组件库'],
+      hidden: [3, 3, 4, 3],
+    },
+  },
+  {
+    name: '朱琳', email: 'zhulin@example.com', phone: '13800000019', fileName: '朱琳-产品设计师.pdf',
+    position: '产品设计师', status: 'ERROR', initialScore: null, daysAgo: 6,
+    subject: '应聘产品设计师', errorMessage: 'DOCX 解析失败：文档结构异常',
+  },
+  {
+    name: '胡杰', email: 'hujie@example.com', phone: '13800000020', fileName: '胡杰-全栈工程师.pdf',
+    position: '全栈工程师', status: 'UNPARSED', initialScore: null, daysAgo: 6,
+    subject: '求职申请 - 全栈',
   },
   {
     name: '冯雪', email: 'fengxue@example.com', phone: '13800000011', fileName: '冯雪-产品设计.pdf',
@@ -846,7 +920,9 @@ export async function seedDemoData(): Promise<boolean> {
         status: r.followUp.status,
         contacted: r.followUp.contacted,
         note: r.followUp.note,
-        interviewTime: r.followUp.interviewTime,
+        interviewTime: r.followUp.interviewInDays
+          ? new Date(Date.now() + r.followUp.interviewInDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 16).replace('T', ' ')
+          : null,
         rejectReason: r.followUp.rejectReason,
         statusChangedAt: new Date(Date.now() - Math.max(r.daysAgo - 1, 0) * 24 * 60 * 60 * 1000),
       },
