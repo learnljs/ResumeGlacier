@@ -19,7 +19,7 @@ import { ResumeDetailHeader } from '@/components/resume/ResumeDetailHeader'
 import { ResumeDetailTabs } from '@/components/resume/ResumeDetailTabs'
 import { ResumeDetailEvaluationTab } from '@/components/resume/ResumeDetailEvaluationTab'
 import { ResumeDetailTextTab } from '@/components/resume/ResumeDetailTextTab'
-import { ResumeDetailErrorTab } from '@/components/resume/ResumeDetailErrorTab'
+import { ResumeDetailErrorTab, type FailureStage } from '@/components/resume/ResumeDetailErrorTab'
 import { ResumeDetailStructuredTab } from '@/components/resume/ResumeDetailStructuredTab'
 import type { PositionOption } from '@/types/resume'
 import type {
@@ -68,11 +68,6 @@ function ResumeDetailPageInner({ id }: { id: string }) {
   const [navAppending, setNavAppending] = useState(false)
   const navBusyRef = useRef(false)
 
-  // 判断是否从已筛选页面进入
-  const isFromScreened = useMemo(() => {
-    return from?.includes('/resume/screened') || false
-  }, [from])
-
   // 评分权限控制
   const editableDimensions = useMemo(() => {
     // 从 from 参数中提取 tab 值（格式可能是 "/resume/follow-up?tab=INTERVIEW_SCHEDULED" 或直接是 "screened"）
@@ -109,6 +104,8 @@ function ResumeDetailPageInner({ id }: { id: string }) {
         } else if (json.resume?.positionId) {
           setSelectedPositionId(json.resume.positionId)
         }
+        // 异常简历直接落在「异常信息」tab，不让用户对着空评估图猜发生了什么
+        if (json.resume?.status === 'ERROR') setActiveTab('error')
       }
     } catch (err: unknown) {
       const msg = apiErrorMessage(err, '加载失败，请稍后重试')
@@ -425,6 +422,16 @@ function ResumeDetailPageInner({ id }: { id: string }) {
     return eval_?.followUpRecord?.id || undefined
   }, [selectedPositionId, resume?.evaluations])
 
+  // 推断失败阶段：有解析文本说明解析已成功，错误出在 AI 筛选；否则按错误文案关键词判断
+  const failureStage: FailureStage = useMemo(() => {
+    const msg = resume?.errorMessage || ''
+    if (/AI筛选|筛选失败|评分|模型调用|API|503|502|504|429|fetch failed|ETIMEDOUT|ECONNRESET|ECONNREFUSED|timed out/i.test(msg)) {
+      return 'screen'
+    }
+    if (resume?.extractedText) return 'screen'
+    return 'parse'
+  }, [resume?.errorMessage, resume?.extractedText])
+
   if (loading) {
     return <PageSkeleton variant="detail" />
   }
@@ -462,7 +469,7 @@ function ResumeDetailPageInner({ id }: { id: string }) {
         reparsing={reparsing}
         onRefetch={handleRefetch}
         onReparse={handleReparse}
-        isFromScreened={isFromScreened}
+        canFollowUp={(resume.evaluations?.length ?? 0) > 0}
         onFollowUp={() => setFollowUpOpen(true)}
         onUnsuitable={() => setUnsuitableOpen(true)}
         nav={{
@@ -519,8 +526,11 @@ function ResumeDetailPageInner({ id }: { id: string }) {
       {activeTab === 'error' && resume.status === 'ERROR' && (
         <ResumeDetailErrorTab
           errorMessage={resume.errorMessage}
+          failureStage={failureStage}
+          screening={screening}
           refetching={refetching}
           reparsing={reparsing}
+          onScreen={handleScreen}
           onRefetch={handleRefetch}
           onReparse={handleReparse}
         />

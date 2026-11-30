@@ -41,7 +41,7 @@ export function ResumeDetailToolbar({
   reparsing,
   onRefetch,
   onReparse,
-  isFromScreened,
+  canFollowUp,
   onFollowUp,
   onUnsuitable,
   nav,
@@ -61,7 +61,8 @@ export function ResumeDetailToolbar({
   reparsing: boolean
   onRefetch: () => void
   onReparse: () => void
-  isFromScreened: boolean
+  /** 简历已有评估记录时才显示跟进/不合适入口（不再依赖从哪个页面进来） */
+  canFollowUp: boolean
   onFollowUp: () => void
   onUnsuitable: () => void
   nav: DetailNavState
@@ -172,7 +173,7 @@ export function ResumeDetailToolbar({
             <RefreshCw className="h-4 w-4" />
           )}
         </Button>
-        {isFromScreened && (
+        {canFollowUp && (
           <Button
             variant="outline"
             onClick={onFollowUp}
@@ -182,7 +183,7 @@ export function ResumeDetailToolbar({
             跟进
           </Button>
         )}
-        {isFromScreened && (
+        {canFollowUp && (
           <Button
             variant="outline"
             onClick={onUnsuitable}

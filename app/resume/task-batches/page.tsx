@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { PageSkeleton } from '@/components/ui/page-skeleton'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -24,6 +25,10 @@ export default function TaskBatchesPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [stoppingId, setStoppingId] = useState<string | null>(null)
   const loadBatchesRef = useRef<(() => Promise<void>) | null>(null)
+  // 展开的详情也要跟着 3s 轮询刷新：用 ref 拿到最新的展开 id 和加载函数，避免轮询闭包过期
+  const expandedBatchIdRef = useRef<string | null>(null)
+  expandedBatchIdRef.current = expandedBatchId
+  const loadBatchDetailRef = useRef<((batchId: string, silent?: boolean) => Promise<void>) | null>(null)
 
   const loadBatches = useCallback(async () => {
     try {
@@ -49,6 +54,8 @@ export default function TaskBatchesPage() {
 
     const interval = setInterval(() => {
       loadBatchesRef.current?.()
+      const expandedId = expandedBatchIdRef.current
+      if (expandedId) void loadBatchDetailRef.current?.(expandedId, true)
     }, 3000)
 
     const handleVisibilityChange = () => {
@@ -64,22 +71,25 @@ export default function TaskBatchesPage() {
     }
   }, [])
 
-  const loadBatchDetail = async (batchId: string) => {
-    setLoadingDetail(true)
+  const loadBatchDetail = async (batchId: string, silent = false) => {
+    // 轮询刷新不闪 loading、不弹错误 toast（失败只记日志，避免 3s 一次刷屏）
+    if (!silent) setLoadingDetail(true)
     try {
       const response = await fetch(`/api/task-batches/${batchId}?includeResumes=true`)
       if (!response.ok) {
         throw new Error('获取批次详情失败')
       }
       const data = await response.json()
-      setBatchDetail(data.batch)
+      // 展开的批次可能已被切换，避免旧请求覆盖新详情
+      setBatchDetail((prev) => (prev?.id === batchId || !silent ? data.batch : prev))
     } catch (error) {
       console.error('加载批次详情失败:', error)
-      toast.error('加载批次详情失败')
+      if (!silent) toast.error('加载批次详情失败')
     } finally {
-      setLoadingDetail(false)
+      if (!silent) setLoadingDetail(false)
     }
   }
+  loadBatchDetailRef.current = loadBatchDetail
 
   const toggleBatchExpand = (batchId: string) => {
     if (expandedBatchId === batchId) {
@@ -739,9 +749,11 @@ export default function TaskBatchesPage() {
                                 .filter((r) => r.status === 'ERROR')
                                 .slice(0, 5)
                                 .map((resume) => (
-                                  <div
+                                  <Link
                                     key={resume.id}
-                                    className="flex items-center justify-between p-2 bg-background rounded border text-sm"
+                                    href={`/resume/detail/${resume.id}?from=/resume/task-batches`}
+                                    title="查看该简历的异常详情"
+                                    className="flex items-center justify-between p-2 bg-background rounded border text-sm hover:bg-muted/60 transition-colors"
                                   >
                                     <div className="flex items-center gap-2 min-w-0">
                                       <FileText className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
@@ -755,7 +767,7 @@ export default function TaskBatchesPage() {
                                         {resume.errorMessage}
                                       </span>
                                     )}
-                                  </div>
+                                  </Link>
                                 ))}
                               {batchDetail.errorCount > 5 && (
                                 <p className="text-xs text-muted-foreground text-center">
