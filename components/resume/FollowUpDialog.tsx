@@ -43,11 +43,14 @@ interface FollowUpDialogProps {
   positionScores?: PositionScore[]
   defaultEvaluationId?: string
   onSuccess?: () => void
+  /** 成功提示里附带的快捷跳转（如「前往跟进管理」），不传则不显示 */
+  successActionLabel?: string
+  onSuccessAction?: () => void
 }
 
 // ==================== 组件 ====================
 
-export function FollowUpDialog({ open, onClose, resumeId, evaluationId: propEvalId, resumeName, aiTagNames, positionScores, defaultEvaluationId, onSuccess }: FollowUpDialogProps) {
+export function FollowUpDialog({ open, onClose, resumeId, evaluationId: propEvalId, resumeName, aiTagNames, positionScores, defaultEvaluationId, onSuccess, successActionLabel, onSuccessAction }: FollowUpDialogProps) {
   const [tags, setTags] = useState<Tag[]>([])
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set())
   const [newTagName, setNewTagName] = useState('')
@@ -150,7 +153,9 @@ export function FollowUpDialog({ open, onClose, resumeId, evaluationId: propEval
         tagIds: Array.from(selectedTagIds),
         note: note.trim() || undefined,
       }, { fallbackMessage: '创建跟进记录失败' })
-      toast.success('跟进记录已创建')
+      toast.success('跟进记录已创建，可继续处理下一位', successActionLabel && onSuccessAction
+        ? { action: { label: successActionLabel, onClick: onSuccessAction } }
+        : undefined)
       onSuccess?.()
       onClose()
     } catch (err: unknown) {

@@ -15,6 +15,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
+import { useBatchCompletion } from '@/lib/hooks/use-batch-completion'
 import { PositionTrendCompareChart } from '@/components/resume/PositionTrendCompareChart'
 import {
   DashboardScopeFilter,
@@ -256,10 +257,16 @@ export default function DashboardView({
     }
   }, [scopeQuery])
 
+  // 加载函数的 ref：批次完成回调始终调用最新引用，避免闭包过期
+  const loadStatsRef = useRef(loadStats)
+  useEffect(() => { loadStatsRef.current = loadStats }, [loadStats])
+  const watchBatch = useBatchCompletion(() => loadStatsRef.current())
+
   // 顶部快捷按钮：一键收取所有已配置邮箱
   const handleFetchAll = async (full: boolean) => {
     if (!data || data.emailConfigs.length === 0) return
     setFetchingAll(true)
+    const batchIds: string[] = []
     try {
       for (const cfg of data.emailConfigs) {
         const res = await fetch('/api/emails/fetch', {
@@ -273,12 +280,15 @@ export default function DashboardView({
           continue
         }
         const t = json.total
+        if (json.batchId) batchIds.push(json.batchId)
         toast.success(
           `${cfg.alias || cfg.user} ${full ? '全量' : '增量'}收取完成: 获取${t.fetched}封邮件, 生成${t.generated}份简历` +
             (t.errors > 0 ? `, ${t.errors}个错误` : '')
         )
       }
       loadStats()
+      // 收取只是入队，后续解析+筛选由批次完成回调刷新看板数字
+      if (batchIds.length > 0) watchBatch(batchIds, '收取后处理')
     } finally {
       setFetchingAll(false)
     }

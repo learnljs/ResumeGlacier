@@ -521,6 +521,8 @@ function ScreenedPageInner() {
         positionScores={followUpPositionScores}
         defaultEvaluationId={followUpDefaultEvalId}
         onSuccess={() => loadResumes()}
+        successActionLabel="前往跟进管理"
+        onSuccessAction={() => router.push('/resume/follow-up')}
       />
 
       {/* Batch follow up dialog */}
@@ -542,6 +544,8 @@ function ScreenedPageInner() {
           .filter((r) => selectedIds.has(r.id))
           .map((r) => r.candidateName || '未知')}
         onSuccess={() => loadResumes()}
+        successActionLabel="前往跟进管理"
+        onSuccessAction={() => router.push('/resume/follow-up')}
       />
 
       {/* Unsuitable Dialog */}

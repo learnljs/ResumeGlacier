@@ -17,6 +17,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { toast } from 'sonner'
+import { useBatchCompletion } from '@/lib/hooks/use-batch-completion'
 import { saveResumeNavSnapshot } from '@/lib/resume-nav'
 import { ResumeFilterBar } from '@/components/resume/ResumeFilterBar'
 import { ResumeBatchActions } from '@/components/resume/ResumeBatchActions'
@@ -215,6 +216,11 @@ function ResumeListPageInner() {
     }
   }, [buildApiParams, page, pageSize])
 
+  // 加载函数的 ref：批次完成回调始终调用最新引用，避免闭包过期
+  const loadResumesRef = useRef(loadResumes)
+  useEffect(() => { loadResumesRef.current = loadResumes }, [loadResumes])
+  const watchBatch = useBatchCompletion(() => loadResumesRef.current(true))
+
   const loadFilters = useCallback(async () => {
     try {
       const [posRes, srcRes, emailRes] = await Promise.all([
@@ -277,8 +283,9 @@ function ResumeListPageInner() {
       })
       const json = await res.json()
       if (json.error) throw new Error(json.error)
-      toast.success(`已提交 ${json.queued} 份简历到筛选队列`)
+      toast.success(`已提交 ${json.queued} 份简历到筛选队列，完成后将自动刷新`)
       setActiveTab('all')
+      watchBatch(json.batchId, '筛选')
     } catch (err: unknown) {
       const msg = apiErrorMessage(err, '批量筛选失败，请稍后重试')
       toast.error(msg)
@@ -298,8 +305,9 @@ function ResumeListPageInner() {
       })
       const json = await res.json()
       if (json.error) throw new Error(json.error)
-      toast.success(`已提交 ${json.queued} 份简历到筛选队列`)
+      toast.success(`已提交 ${json.queued} 份简历到筛选队列，完成后将自动刷新`)
       loadResumes()
+      watchBatch(json.batchId, '筛选')
     } catch (err: unknown) {
       const msg = apiErrorMessage(err, '操作失败，请稍后重试')
       toast.error(msg)
@@ -319,8 +327,9 @@ function ResumeListPageInner() {
       })
       const json = await res.json()
       if (json.error) throw new Error(json.error)
-      toast.success(`已提交 ${json.queued} 份简历到解析队列，批次 ${json.batchNo}`)
+      toast.success(`已提交 ${json.queued} 份简历到解析队列，批次 ${json.batchNo}，完成后将自动刷新`)
       loadResumes()
+      watchBatch(json.batchId, '解析')
     } catch (err: unknown) {
       const msg = apiErrorMessage(err, '批量解析失败，请稍后重试')
       toast.error(msg)

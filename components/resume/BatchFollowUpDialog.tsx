@@ -30,6 +30,9 @@ interface BatchFollowUpDialogProps {
   evaluationIds?: string[]
   candidateNames: string[]
   onSuccess?: () => void
+  /** 成功提示里附带的快捷跳转（如「前往跟进管理」），不传则不显示 */
+  successActionLabel?: string
+  onSuccessAction?: () => void
 }
 
 // ==================== 常量 ====================
@@ -45,6 +48,8 @@ export function BatchFollowUpDialog({
   evaluationIds,
   candidateNames,
   onSuccess,
+  successActionLabel,
+  onSuccessAction,
 }: BatchFollowUpDialogProps) {
   // --- 状态 ---
   const [tags, setTags] = useState<Tag[]>([])
@@ -138,7 +143,9 @@ export function BatchFollowUpDialog({
       const parts: string[] = []
       if (created > 0) parts.push(`已为 ${created} 份简历创建跟进记录`)
       if (skipped > 0) parts.push(`${skipped} 份已存在跟进，已跳过`)
-      toast.success(parts.join('，'))
+      toast.success(parts.join('，'), successActionLabel && onSuccessAction
+        ? { action: { label: successActionLabel, onClick: onSuccessAction } }
+        : undefined)
 
       onSuccess?.()
       onClose()

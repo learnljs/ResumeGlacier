@@ -202,6 +202,14 @@ function FollowUpPageInner() {
     }
   }, [])
 
+  // 状态流转成功后的统一收尾：切到目标 tab，让记录「跟着人走」，不再凭空消失
+  // 切 tab 会改变 URL 并触发 loadRecords 自动重载；这里再显式刷新一次保证即时性
+  const afterTransition = useCallback((targetStatus: string) => {
+    updateParams({ tab: targetStatus, page: '' })
+    loadRecords()
+    loadCounts()
+  }, [updateParams, loadRecords, loadCounts])
+
   useEffect(() => { loadRecords() }, [loadRecords])
   useEffect(() => { loadCounts() }, [loadCounts])
 
@@ -259,11 +267,10 @@ function FollowUpPageInner() {
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error)
-      toast.success('预约面试成功')
+      toast.success('预约面试成功，已移至「待面试」')
       setScheduleDialog({ open: false, recordId: '', candidateName: '' })
       setScheduleTime('')
-      loadRecords()
-      loadCounts()
+      afterTransition('INTERVIEW_SCHEDULED')
     } catch (err: unknown) {
       toast.error(apiErrorMessage(err, '操作失败，请稍后重试'))
     }
@@ -321,13 +328,12 @@ function FollowUpPageInner() {
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error)
-      toast.success('面试结束，已存档')
+      toast.success('面试结束，已移至「已面试」')
       setInterviewEndDialog({ open: false, recordId: '', candidateName: '' })
       setInterviewEndNote('')
       setInterviewEndTagIds([])
       setInterviewEndRatings({})
-      loadRecords()
-      loadCounts()
+      afterTransition('INTERVIEWED')
     } catch (err: unknown) {
       toast.error(apiErrorMessage(err, '操作失败，请稍后重试'))
     } finally {
@@ -349,20 +355,22 @@ function FollowUpPageInner() {
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error)
-      toast.success(`${hireDialog.title}成功`)
+      const targetLabel = FOLLOW_UP_TABS.find((t) => t.key === hireDialog.targetStatus)?.label || '下一阶段'
+      toast.success(`${hireDialog.title}成功，已移至「${targetLabel}」`)
       setHireDialog({ open: false, recordId: '', candidateName: '', targetStatus: 'HIRED', title: '入职', confirmLabel: '确认' })
       setHireForm({ startDate: '' })
-      loadRecords()
-      loadCounts()
+      afterTransition(hireDialog.targetStatus)
     } catch (err: unknown) {
       toast.error(apiErrorMessage(err, '操作失败，请稍后重试'))
     }
   }
 
-  // 不合适弹窗成功回调
+  // 不合适弹窗成功回调（targetStatus 可能是 UNSUITABLE / OFFER_REJECTED / INTERVIEW_CANCELLED）
   const handleUnsuitableSuccess = () => {
-    loadRecords()
-    loadCounts()
+    const target = unsuitableDialog.targetStatus
+    const targetLabel = FOLLOW_UP_TABS.find((t) => t.key === target)?.label || '目标状态'
+    toast.success(`已移至「${targetLabel}」`)
+    afterTransition(target)
   }
 
   // 离职确认
@@ -385,11 +393,10 @@ function FollowUpPageInner() {
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || '操作失败')
-      toast.success('已标记为已离职')
+      toast.success('已标记为已离职，已移至「已离职」')
       setResignDialog({ open: false, recordId: '', candidateName: '' })
       setResignForm({ resignedAt: '', resignReason: '' })
-      loadRecords()
-      loadCounts()
+      afterTransition('RESIGNED')
     } catch (err: unknown) {
       toast.error(apiErrorMessage(err, '操作失败，请稍后重试'))
     } finally {
@@ -511,12 +518,12 @@ function FollowUpPageInner() {
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error)
-      toast.success('已回退')
+      const targetLabel = FOLLOW_UP_TABS.find((t) => t.key === rollbackTarget)?.label || '目标状态'
+      toast.success(`已回退至「${targetLabel}」`)
       setRollbackDialog({ open: false, recordId: '', candidateName: '', currentStatus: '' })
       setRollbackTarget('')
       setRollbackReason('')
-      loadRecords()
-      loadCounts()
+      afterTransition(rollbackTarget)
     } catch (err: unknown) {
       toast.error(apiErrorMessage(err, '操作失败，请稍后重试'))
     } finally {
