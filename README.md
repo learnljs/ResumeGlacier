@@ -3,7 +3,7 @@
 > **Self-hosted AI resume screening for small HR teams.**
 > 自托管的 AI 简历筛选系统 · 开源 (MIT) · Node.js 单实例即可运行
 
-[![CI](https://github.com/learnljs/ResumeGlacier/actions/workflows/ci.yml/badge.svg)](https://github.com/learnljs/ResumeGlacier/actions/workflows/ci.yml)
+[![CI](https://github.com/learnLJS/resume-glacier/actions/workflows/ci.yml/badge.svg)](https://github.com/learnLJS/resume-glacier/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org)
@@ -25,7 +25,7 @@ ResumeGlacier 通过 IMAP 自动收取邮件简历，**两级文本提取回退*
 
 <p align="center"><sub><b>跟进管理</b> — 按沟通阶段分栏，评分、标签、联系结果与预约面试集中处理</sub></p>
 
-> 截图取自内置演示数据（15 份虚构简历、3 个职位），不含任何真实候选人信息。
+> 截图取自内置演示数据（20 份虚构简历、3 个职位），不含任何真实候选人信息。
 > 空库首次启动会自动写入同一套演示数据，按下面「快速开始」跑起来即可看到同样界面。
 
 ---
@@ -33,8 +33,8 @@ ResumeGlacier 通过 IMAP 自动收取邮件简历，**两级文本提取回退*
 ## 系统介绍（应用内）
 
 除了本文档，系统内置「系统介绍」页面：**侧边栏 → 系统介绍**（路径 `/resume/about`），打开即用。
-页面汇总产品定位、核心能力、数据流向、登录与权限、技术栈与快速开始，适合给团队演示或新成员上手时直接看，
-内容随代码更新，永远和当前版本一致。
+页面汇总产品定位、核心能力、数据流向、登录与权限、技术栈与快速开始，适合给团队演示或新成员上手时直接看。
+说明文档与代码同仓库维护，如发现描述与实际界面不一致，以当前代码为准并欢迎提 Issue 指正。
 
 ---
 
@@ -131,6 +131,8 @@ Tesseract.js OCR（中文 + 英文）
 
 每个正向流转校验必填字段（面试时间、拒绝原因、入职时间、离职日期等），
 支持按回退路径逐级回退（需填写回退原因，写入审计日志）。
+已标记「不合适」的候选人再次发起跟进步入「沟通中」，日志记为 `REFOLLOW`（界面无专用按钮）。
+流转成功后页面自动切到目标状态栏，避免候选人从当前列表「凭空消失」。
 
 ### 7. Webhook 通用导出
 
@@ -151,14 +153,14 @@ Tesseract.js OCR（中文 + 英文）
 - Node.js 22+ 与 npm（版本要求写在 `package.json` 的 `engines` 里）
 - 一个 OpenAI 兼容的 AI 服务（推荐 DeepSeek / 通义千问 / OpenAI / Azure OpenAI）
 
-> 依赖全部锁定为精确版本号（`package.json` 里没有 `latest` 或 `^`），配合 `package-lock.json` 可保证今天装和下个月装是同一套包，不会出现「昨天还好好的」。
+> 依赖绝大多数锁定为精确版本号，配合 `package-lock.json` 可保证今天装和下个月装是同一套包，不会出现「昨天还好好的」。
 
 ### 30 秒跑起来
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/learnljs/ResumeGlacier.git
-cd ResumeGlacier
+git clone https://github.com/learnLJS/resume-glacier.git
+cd resume-glacier
 
 # 2. 安装依赖
 npm install
@@ -183,8 +185,8 @@ npm run dev
 
 ### 先看效果：演示模式
 
-数据库是空的时候，第一次打开页面会自动写入一份**虚构的演示数据**（12 份简历、3 个职位、
-6 条跟进记录，以及完整的六维评分、AI 评分依据、权重模型与评估提示词），
+数据库是空的时候，第一次打开页面会自动写入一份**虚构的演示数据**（20 份简历、3 个职位、
+7 条跟进记录，以及完整的六维评分、AI 评分依据、权重模型与评估提示词），
 不需要配置邮箱和 AI Key 就能看到看板、简历列表、跟进看板的真实样子。
 
 页面顶部会显示一条「演示数据」提示条，点右侧「删除演示数据」可一键清空并退出演示模式，
@@ -202,7 +204,7 @@ npm run db:demo
 2. 进入「系统配置 → AI 模型配置」添加 AI 模型（任意 OpenAI 兼容接口）
 3. 进入「系统配置 → 职位管理」创建招聘职位
 4. 进入「系统配置 → 评估提示词」按职位配置评估规则
-5. 在数据概览页点击「手动收取邮件」开始接收简历
+5. 在数据概览页点击「增量获取」/「全量获取」，或在「系统配置 → 邮箱配置」点击「增量」/「全量」开始接收简历
 
 ---
 
@@ -249,7 +251,7 @@ npm run db:demo
 - 密码用 `scrypt` + 每人独立随机盐哈希存储，数据库不含明文
 - 会话是 HMAC-SHA256 签名的 HttpOnly Cookie（8 小时有效），密钥取自 `SESSION_SECRET` 或 `ENCRYPTION_KEY`
 - 停用人员、改密或重置密码后，该人员其他设备上的会话立即失效（会话内含密码指纹）
-- `/api/auth/*`（鉴权自身）、`/api/cron/*`（调度器内部调用，自带 `CRON_SECRET`）、`/api/health` 不拦截
+- `/api/auth/*`（鉴权自身）、`/api/cron/*`（调度器内部调用，自带 `CRON_SECRET`）不拦截
 - 拦截层是根目录的 `proxy.ts`（Next.js 16 约定），只验签名不查库；需要授权的 API 会再回查数据库确认人员状态
 
 > 如果要把服务放到公网或多人共用网络，建议同时启用 HTTPS，否则 Cookie 与密码走明文传输。
@@ -257,13 +259,18 @@ npm run db:demo
 ### 邮件收取
 
 - **定时收取**：生产环境全天候每 30 分钟自动收取一次（`0,30 * * * *`）
-- **手动收取**：在数据概览页或邮件管理页点击「手动收取邮件」
+- **手动收取**：在数据概览页点击「增量获取」/「全量获取」，或在「系统配置 → 邮箱配置」点击「增量」/「全量」
 - **全量同步**：使用 `npx tsx scripts/full-mailbox-sync.ts <configId>`
 
 ### 简历解析与评估
 
 简历收取后自动进入解析队列（SQLite 写限制下并发=1），解析完成后入 AI 筛选队列。
 评估结果存储在 `PositionEvaluation`，与简历原始数据解耦。
+
+批量收取 / 解析 / 筛选提交后，页面每 2 秒查询一次后台批次，处理完会自动刷新列表并弹出真实结果
+（解析几份、评分几份、异常几份），无需手动刷新；超过 90 秒会提示去「任务管理」查看。
+如果某份简历处理失败，详情页首次打开会直接落在「异常信息」页，先用业务语言说明原因
+（如「AI 服务请求过于频繁」），可展开看原始错误；筛选阶段失败会提供「重新筛选」按钮。
 
 ### 提示词维护
 
@@ -276,11 +283,18 @@ npm run db:demo
 - 同一简历可对多个职位分别评估，结果独立存储
 - 候选人池查询支持跨职位复用评估结果
 
+> 硬条件（毕业状态 / 应届生等）目前只在**刷新候选人池列表**时生效，不会带入 AI 评估任务，
+> 也不会写入评估结果——`reevaluate` 接口传的 `conditions` 是预留参数。别把它理解成「AI 会按硬条件严格把关」。
+
 ### 跟进管理
 
-在已筛选简历中点击「跟进」创建跟进记录，按状态机逐级流转。
-每个节点登记联系结果、面试时间、薪资范围、入职时间等。
-支持批量跟进、Excel 导出、Webhook 推送。
+只要简历已有评估记录，从任何入口进入详情页都可点击「跟进」创建跟进记录（不限来源页面），
+按状态机逐级流转；每个节点登记联系结果、面试时间等。从「已筛选简历」也可批量跟进。
+每次流转成功后页面会自动切到目标状态栏并提示去向，记录不会「凭空消失」；
+在详情页跟进成功后会自动翻到下一份，翻完则返回来源列表。
+支持 Excel 导出、Webhook 推送。
+
+> 已知限制：`salaryRange` / `jobLevel` 字段目前数据库有、界面没有录入入口，Webhook 映射时取到的是空值。
 
 ### Webhook 集成
 
@@ -299,9 +313,9 @@ npm run db:demo
 
 ### 1. 服务器入口
 
-- **开发环境**：`npm run dev`（webpack 注入 polyfill）
-- **生产环境**：`node server.js`（自定义入口，polyfill 时序可控）
-- `pdfjs-dist` v4 依赖 `process.getBuiltinModule`，需要 polyfill
+- **开发 / 生产**：`npm run dev` / `npm run start`（`next dev` / `next start`）
+- `pdfjs-dist` v4 依赖 `process.getBuiltinModule`，polyfill 统一在 `instrumentation.ts` 注入
+- `server.js` 是可选的备用自定义入口，默认端口 3001（标准启动用 3000）
 
 ### 2. 后台队列
 
@@ -338,7 +352,7 @@ Webhook 推送 (5 种字段转换)
 
 ## API 文档
 
-API 路由按模块分组放在 `app/api/` 下，共 12 组：
+API 路由按模块分组放在 `app/api/` 下，共 13 组：
 
 | 模块 | 端点前缀 | 主要功能 |
 |------|---------|---------|
@@ -353,6 +367,7 @@ API 路由按模块分组放在 `app/api/` 下，共 12 组：
 | 提示词 | `/api/prompts/*` | 版本管理、diff、回滚 |
 | 简历 | `/api/resumes/*` | CRUD、解析、筛选、复用 |
 | 任务批次 | `/api/task-batches/*` | 批次管理 |
+| 系统 | `/api/system/*` | 演示模式播种 / 退出 |
 | Webhook | `/api/webhooks/*` | 推送手动触发 |
 
 ---
@@ -402,7 +417,7 @@ API 路由按模块分组放在 `app/api/` 下，共 12 组：
 
 ### 日常使用
 
-按上文「快速开始」的步骤执行 `npm install` → `npm run db:setup` → `npm run dev`，访问 [http://localhost:3000](http://localhost:3000)。空数据库首次打开会自动写入演示数据。
+按上文「快速开始」的步骤执行 `npm install` → `npm run db:setup` → `npm run dev`，访问 [http://localhost:3000](http://localhost:3000)。空数据库首次打开会自动写入 20 份演示简历，用顶部提示条的「删除演示数据」即可清空。
 
 ### 打包运行（可选）
 
@@ -418,7 +433,7 @@ npm run start               # 端口 3000
 
 - **深浅色开关**：桌面端在左侧栏左下角，手机端悬浮在页面左下角；左浅色 / 右深色，点击切换并记住选择，未手动选过时跟随系统。
 - **数据概览页**：首屏数字由服务端直接随页面一起返回，不依赖浏览器再发一次请求；切换邮箱 / 来源筛选时才重新取数。
-- **提交前自检**：`npm run check`（ESLint 规范检查 + TypeScript 类型检查 + Vitest 单测）。单项可用 `npm run lint` / `npm run typecheck` / `npm test`；浏览器冒烟用 `npm run test:e2e`。
+- **提交前自检**：`npm run check`（ESLint 规范检查 + TypeScript 类型检查 + 105 个 Vitest 单测）。单项可用 `npm run lint` / `npm run typecheck` / `npm test`；浏览器冒烟用 `npm run test:e2e`。
 
 ### 数据备份
 

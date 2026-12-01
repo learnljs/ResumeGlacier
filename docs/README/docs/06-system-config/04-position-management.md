@@ -2,7 +2,7 @@
 
 > 用途：管理招聘职位，配置每个职位的权重模型与评估提示词。
 
-[← 返回系统配置](./README.md) | [← 返回教程目录](../../README.md) | [上一篇：简历来源 ←](./03-resume-sources.md) | [下一篇：提示词管理 →](./05-prompt-management.md)
+[← 返回系统配置](./README.md) | [← 返回教程目录](../README.md) | [上一篇：简历来源 ←](./03-resume-sources.md) | [下一篇：提示词管理 →](./05-prompt-management.md)
 
 ---
 
@@ -43,4 +43,4 @@
 - 职位权重模型 → [附录 B · 冰山模型评分体系](../08-appendix/02-iceberg-model.md)
 - 职位提示词编辑 → [05 · 提示词管理](./05-prompt-management.md)
 
-[← 返回系统配置](./README.md) | [← 返回教程目录](../../README.md) | [上一篇：简历来源 ←](./03-resume-sources.md) | [下一篇：提示词管理 →](./05-prompt-management.md)
+[← 返回系统配置](./README.md) | [← 返回教程目录](../README.md) | [上一篇：简历来源 ←](./03-resume-sources.md) | [下一篇：提示词管理 →](./05-prompt-management.md)

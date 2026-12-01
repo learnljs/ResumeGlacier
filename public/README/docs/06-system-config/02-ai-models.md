@@ -2,7 +2,7 @@
 
 > 用途：管理多个 AI 模型，用于简历智能筛选。
 
-[← 返回系统配置](./README.md) | [← 返回教程目录](../../README.md) | [上一篇：邮箱配置 ←](./01-email-config.md) | [下一篇：简历来源 →](./03-resume-sources.md)
+[← 返回系统配置](./README.md) | [← 返回教程目录](../README.md) | [上一篇：邮箱配置 ←](./01-email-config.md) | [下一篇：简历来源 →](./03-resume-sources.md)
 
 ---
 
@@ -36,4 +36,4 @@
 - AI 评估失败排查 → [常见问题与异常处理](../07-faq.md)
 - 模型的评估用途 → [招聘中心 · 简历详情](../03-recruiting/02-resume-detail.md)
 
-[← 返回系统配置](./README.md) | [← 返回教程目录](../../README.md) | [上一篇：邮箱配置 ←](./01-email-config.md) | [下一篇：简历来源 →](./03-resume-sources.md)
+[← 返回系统配置](./README.md) | [← 返回教程目录](../README.md) | [上一篇：邮箱配置 ←](./01-email-config.md) | [下一篇：简历来源 →](./03-resume-sources.md)

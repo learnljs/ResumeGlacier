@@ -6,9 +6,9 @@
 
 ## 1. 产品 Spec 来源
 
-**入口**：`README.md` + 顶层 `CONTRIBUTING.md` 中描述的核心功能与数据模型
+**入口**：以**当前代码**为准，辅以 `README.md` + 顶层 `CONTRIBUTING.md` 中描述的核心功能与数据模型
 
-产品需求散落在 README 与代码注释中，审查时应以此为准，判断实现是否满足产品需求。
+需求散落在 README、代码注释与 `docs/product/` 中。注意文档可能滞后于代码（如鉴权、演示数据条数），审查时先核对实现再判断，不要仅凭文档下结论。
 
 ---
 
@@ -130,7 +130,7 @@
 ### 5.2 数据库变更与备份
 
 - schema 变更统一走 `npm run db:setup`（`prisma db push`），不产出分环境 SQL 脚本
-- 需手动创建 `public/photos/`、`data/uploads/` 目录和 `.env` 文件
+- 只需手动创建 `.env` 文件；`public/photos/`、`data/uploads/` 由代码按需自动创建
 - **务必同时备份 `ENCRYPTION_KEY`**，否则加密字段无法恢复
 - SQLite 不支持并发写，保持单实例运行
 

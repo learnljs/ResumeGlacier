@@ -2,7 +2,7 @@
 
 > 用途：按职位独立维护 AI 评估提示词，保存即生效。页面顶部为搜索框；职位行显示当前版本号（未配置时显示警示）与历史版本数。
 
-[← 返回系统配置](./README.md) | [← 返回教程目录](../../README.md) | [上一篇：职位管理 ←](./04-position-management.md) | [下一篇：跟进标签 →](./06-follow-up-tags.md)
+[← 返回系统配置](./README.md) | [← 返回教程目录](../README.md) | [上一篇：职位管理 ←](./04-position-management.md) | [下一篇：跟进标签 →](./06-follow-up-tags.md)
 
 ---
 
@@ -42,4 +42,4 @@
 - 评估效果验证 → [常见问题与异常处理](../07-faq.md)
 - 权重模型配置 → [04 · 职位管理](./04-position-management.md)
 
-[← 返回系统配置](./README.md) | [← 返回教程目录](../../README.md) | [上一篇：职位管理 ←](./04-position-management.md) | [下一篇：跟进标签 →](./06-follow-up-tags.md)
+[← 返回系统配置](./README.md) | [← 返回教程目录](../README.md) | [上一篇：职位管理 ←](./04-position-management.md) | [下一篇：跟进标签 →](./06-follow-up-tags.md)

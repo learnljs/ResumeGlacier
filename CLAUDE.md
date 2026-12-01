@@ -5,16 +5,17 @@
 ## 项目概述
 
 **ResumeGlacier** — Self-hosted AI resume screening for small HR teams。
-基于 Next.js 16 + TypeScript + SQLite + Prisma 的全栈 Web 应用，通过 IMAP 收取邮件简历，AI 按冰山模型 6 维度筛选候选人。界面全中文。包管理器：**npm**。无认证层（按单机本地使用设计）。纯函数有 Vitest 单测（`npm test`），端到端验证通过 Playwright MCP 或 `npm run test:e2e` 进行。
+基于 Next.js 16 + TypeScript + SQLite + Prisma 的全栈 Web 应用，通过 IMAP 收取邮件简历，AI 按冰山模型 6 维度筛选候选人。界面全中文。包管理器：**npm**。全站登录鉴权已实现（管理员 / 普通成员两角色，`AUTH_ENABLED=false` 可关闭）。纯函数有 Vitest 单测（`npm test`，当前 105 个用例），端到端验证通过 Playwright MCP 或 `npm run test:e2e` 进行。
 
 ## 开发环境
 
 本项目通过 Node.js + npm 直接运行，不提供 Docker 镜像与分环境部署配置。
 
-**前置要求**：Node.js 20+ 与 npm。
+**前置要求**：Node.js 22+ 与 npm。
 
 ```bash
 npm install          # 安装依赖
+cp .env.example .env # 首次：按需填写 ENCRYPTION_KEY / SETUP_CODE / SESSION_SECRET
 npm run db:setup     # 首次：prisma generate + db push
 npm run dev          # 启动开发服务器（http://localhost:3000）
 ```
@@ -32,7 +33,7 @@ npm run start        # 生产启动（端口 3000）
 2. **简洁优先**：只写解决问题的最少代码；不写投机性功能；不为一次性使用做抽象。
 3. **外科手术式修改**：只改必须改的；不顺手"优化"无关代码、注释或格式；不重构没坏的东西；匹配现有风格。
 4. **目标驱动，人类确认**：定义成功标准；每个任务完成或涉及后端/数据库变更后报告结果，等待确认再继续；能用更少步骤就用更少步骤。
-5. **确定性逻辑禁止交给模型**：重试策略、路由逻辑、阈值判断等必须写成显式代码（条件语句、配置值、查找表）。模型只负责分类、摘要、草稿、歧义消解。如 `hard-condition-filter.ts` 的硬条件筛选、`tag-detector.ts` 的规则打标均为此原则的实践。
+5. **确定性逻辑禁止交给模型**：重试策略、路由逻辑、阈值判断等必须写成显式代码（条件语句、配置值、查找表）。模型只负责分类、摘要、草稿、歧义消解。如 `hard-condition-filter.ts` 的硬条件筛选、`tag-detector.ts` 的规则打标均为此原则的实践。注意：硬条件 `conditions` 在筛选队列中是死参数，仅在候选人池列表过滤时生效（`ai-screener.ts` 写死 `conditions: null`）。
 6. **暴露冲突，不折中**：代码库存在矛盾模式时，明确指出冲突并询问该遵循哪个；不混合两种模式，不自行选择。
 
 ## 项目约定
@@ -85,6 +86,9 @@ npx tsx scripts/full-mailbox-sync.ts <id>             # 全量同步（清空前
 | `PARSING_CONCURRENCY` | 默认 `1`，SQLite 不支持并发写，不要调高 |
 | `SCREENING_CONCURRENCY` | 默认 `2`，AI 筛选并发数 |
 | `CRON_SECRET` | 定时任务 API 的 Bearer token |
+| `SETUP_CODE` | 首次初始化码，用于创建第一位管理员（`/setup`） |
+| `SESSION_SECRET` | 会话 Cookie 签名密钥（缺省回退到 `ENCRYPTION_KEY`） |
+| `AUTH_ENABLED` | 设为 `false` 关闭全站登录拦截（本机免密调试用） |
 | `NEXT_PUBLIC_BASE_PATH` | 子路径部署时设置（如 `/glacier`） |
 
 其他常规变量（`OPENAI_API_KEY`、`OPENAI_BASE_URL`、`OPENAI_MODEL`、`PORT`）语义清晰，见 `.env.example` 文件。
@@ -93,7 +97,7 @@ npx tsx scripts/full-mailbox-sync.ts <id>             # 全量同步（清空前
 
 ### 服务器入口与 Polyfill
 
-`pdfjs-dist` v4 依赖 `process.getBuiltinModule`，需要 polyfill。开发环境（`npm run dev`）通过 webpack 注入，生产环境（`npm start`）通过 `instrumentation.ts` 生命周期钩子注入。`server.js` 是备用的自定义入口（polyfill 时序更可控）。
+`pdfjs-dist` v4 依赖 `process.getBuiltinModule`，需要 polyfill。开发与生产统一在 `instrumentation.ts` 注入（`npm run dev` / `npm run start`）。`server.js` 是备用的自定义入口，默认端口 3001。
 
 ### 单例模式与队列
 
@@ -121,7 +125,11 @@ IMAP 收取（`imapflow` + `mailparser`），增量 UID 追踪，`messageId` 去
 
 ### 任务批次
 
-5 种类型：`scheduled`、`manual`、`parse`、`rescreen`、`reevaluate`。编号格式 `YYYYMMDD-NNN`。前端页面 `app/resume/task-batches/`，3 秒自动刷新。
+5 种类型：`scheduled`、`manual`、`parse`、`rescreen`、`reevaluate`。编号格式 `YYYYMMDD-NNN`。前端页面 `app/resume/task-batches/`，3 秒自动刷新（展开的详情也跟随轮询静默刷新）。
+
+### 异步任务完成态
+
+`lib/hooks/use-batch-completion.ts`：批量收取 / 解析 / 筛选提交后按 `batchId` 每 2 秒轮询 `/api/task-batches/[id]`，`completed` 后静默刷新列表 + toast 真实结果（解析 / 评分 / 异常份数），90 秒超时兜底。修改批量操作务必保留这条反馈链。
 
 ### Webhook 集成
 
@@ -175,14 +183,14 @@ UNPARSED → PARSING → PENDING → SCREENING → SCREENED
 
 ## API 路由
 
-10 组，均在 `app/api/` 下：`config/`、`cron/`、`dashboard/`、`emails/`、`evaluations/`、`follow-up/`、`positions/`、`prompts/`、`resumes/`、`task-batches/`、`webhooks/`。
+13 组，均在 `app/api/` 下：`auth/`、`config/`、`cron/`、`dashboard/`、`emails/`、`evaluations/`、`follow-up/`、`positions/`、`prompts/`、`resumes/`、`system/`、`task-batches/`、`webhooks/`。
 
 ## 前端结构
 
-- **入口**：`app/page.tsx` 为品牌着陆页（介绍 + CTA 进控制台）；`app/resume/*` 为控制台
+- **入口**：`app/page.tsx` 仅一行 `redirect('/resume/dashboard')`；登录页 `/login`、初始化页 `/setup`，控制台在 `app/resume/*`
 - **组件**：`components/ui/`（shadcn/ui 基础组件）、`components/resume/`（业务组件）、`components/providers.tsx`（React context）
-- **导航**：`app/resume/layout.tsx` 侧边栏 + 移动端顶部，5 组（数据概览→dashboard、系统配置→system-config、招聘中心→list/screened/follow-up/reevaluate、任务管理→task-batches、邮件管理→emails），`usePathname` 活跃检测，`<Toaster />`（sonner）全局通知
-- **样式**：Tailwind CSS + CSS 变量，**石墨主题**配色（深石墨侧边栏 / 蓝紫点缀 accent，极简 · 高级），设计令牌定义在 `app/globals.css` 的 `:root` 中，`tailwind.config.ts` 已注册 `sidebar` / `success` / `warning` / `info` 色系。UI 迭代清单见 `ui重新设计.md`（重构批次 B12 执行子文档）
+- **导航**：`app/resume/layout.tsx` 侧边栏 + 移动端顶部，4 组（数据概览→dashboard、系统配置→system-config、招聘中心→list/screened/follow-up/reevaluate、任务管理→task-batches），外加固定在侧栏底部的「系统介绍」→ `/resume/about` 与「外观」主题开关（手机端为左下悬浮开关，持久化键 `resume-glacier-theme`）。没有「邮件管理」组，邮件功能在「系统配置 → 邮箱配置」。`usePathname` 活跃检测，`<Toaster />`（sonner）全局通知
+- **样式**：Tailwind CSS + CSS 变量，**石墨主题**配色（深石墨侧边栏 / 蓝紫点缀 accent，极简 · 高级），浅色令牌在 `app/globals.css` 的 `:root`，深色覆盖在 `.dark`，`tailwind.config.ts` 已注册 `sidebar` / `success` / `warning` / `info` 色系。历史 UI 迭代清单见 `ui重新设计.md` / `ui视觉升级建议.md`（均已归档，大部分建议已落地）
 
 ## 运行方式
 
@@ -199,7 +207,7 @@ npm run build
 npm run start
 ```
 
-SQLite 不支持多进程共享，保持单实例运行即可。需手动创建 `public/photos/`、`data/uploads/` 目录和 `.env` 文件。
+SQLite 不支持多进程共享，保持单实例运行即可。只需手动创建 `.env` 文件；`public/photos/`、`data/uploads/` 由代码按需自动创建。
 
 ## 文档
 
@@ -207,3 +215,4 @@ SQLite 不支持多进程共享，保持单实例运行即可。需手动创建 
 - `CONTRIBUTING.md` — 贡献指南、编码规范、提交规范
 - `LICENSE` — MIT 许可证
 - `REVIEW.md` — 代码审查 Agent 指引
+- `docs/README/` — 应用内「系统介绍」教程源文档（发布副本在 `public/README/docs/`，about 页读取后者，改动需同步两处）

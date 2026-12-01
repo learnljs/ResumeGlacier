@@ -2,7 +2,7 @@
 
 > 系统基于「冰山模型」对候选人进行 6 维度评估。完整操作见 [简历详情](../03-recruiting/02-resume-detail.md) 与 [职位管理](../06-system-config/04-position-management.md)。
 
-[← 返回教程目录](../../README.md) | [上一篇：附录 A ←](./01-follow-up-state-machine.md) | [下一篇：附录 C →](./03-resume-status-flow.md)
+[← 返回教程目录](../README.md) | [上一篇：附录 A ←](./01-follow-up-state-machine.md) | [下一篇：附录 C →](./03-resume-status-flow.md)
 
 ---
 
@@ -36,4 +36,4 @@
 - 维度支持 1-5 星评分，可清空为 0 星（未评分状态）
 - 评分权限：从「待面试」或「已面试」跟进页进入可编辑全部 6 维度；其他入口仅可编辑知识、技能 2 维度
 
-[← 返回教程目录](../../README.md) | [上一篇：附录 A ←](./01-follow-up-state-machine.md) | [下一篇：附录 C →](./03-resume-status-flow.md)
+[← 返回教程目录](../README.md) | [上一篇：附录 A ←](./01-follow-up-state-machine.md) | [下一篇：附录 C →](./03-resume-status-flow.md)

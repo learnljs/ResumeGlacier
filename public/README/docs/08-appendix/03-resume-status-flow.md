@@ -2,7 +2,7 @@
 
 > 简历在系统中的生命周期状态说明。完整操作见 [简历列表](../03-recruiting/01-resume-list.md) 与 [简历详情](../03-recruiting/02-resume-detail.md)。
 
-[← 返回教程目录](../../README.md) | [上一篇：附录 B ←](./02-iceberg-model.md) | [下一篇：附录 D →](./04-terminology.md)
+[← 返回教程目录](../README.md) | [上一篇：附录 B ←](./02-iceberg-model.md) | [下一篇：附录 D →](./04-terminology.md)
 
 ---
 
@@ -37,4 +37,4 @@
 | 已评估 | 绿 |
 | 异常 | 灰 |
 
-[← 返回教程目录](../../README.md) | [上一篇：附录 B ←](./02-iceberg-model.md) | [下一篇：附录 D →](./04-terminology.md)
+[← 返回教程目录](../README.md) | [上一篇：附录 B ←](./02-iceberg-model.md) | [下一篇：附录 D →](./04-terminology.md)

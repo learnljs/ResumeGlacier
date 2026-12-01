@@ -57,6 +57,7 @@ git checkout -b feat/your-feature
 
 ```bash
 npm install         # 安装依赖
+cp .env.example .env # 首次：按需填写 ENCRYPTION_KEY / SETUP_CODE / SESSION_SECRET
 npm run db:setup    # 首次：初始化数据库
 npm run dev         # 启动开发服务
 ```
@@ -65,7 +66,7 @@ npm run dev         # 启动开发服务
 提交前跑 `npm run check`（ESLint 规范 + TypeScript 类型 + Vitest 单测）；单项可用 `npm run lint`、`npm run typecheck`、`npm test`。页面级端到端验证通过 Playwright（`npm run test:e2e`）或 Playwright MCP 进行。CI 在每次 push 时也会跑 lint / typecheck / 单测 / 构建 / 浏览器冒烟。
 
 > `npm run lint` 是 ESLint 规范检查，`npm run typecheck` 才是类型检查，两者不是同一件事。
-> 依赖版本在 `package.json` 里全部写死（不用 `latest` / `^`），升级请显式改版本号并同步 lock 文件。
+> 依赖版本绝大多数在 `package.json` 里写死（个别 `^` 前缀），升级请显式改版本号并同步 lock 文件。
 
 #### 4. 提交规范
 
@@ -126,13 +127,13 @@ git push origin feat/your-feature
 
 - 使用 `cn()`（`lib/utils.ts`）合并 className
 - UI 基础组件遵循 shadcn/ui 模式（`components/ui/`）
-- 设计令牌统一在 `app/globals.css` 的 `:root` 中定义
+- 设计令牌在 `app/globals.css` 的 `:root`（浅色）与 `.dark`（深色）中定义
 
 ### 确定性逻辑 vs AI
 
 **确定性逻辑必须写成显式代码**（条件语句、配置值、查找表），AI 只负责分类、摘要、草稿、歧义消解：
 
-- ✅ 硬条件筛选（学历、经验年限）：`lib/services/hard-condition-filter.ts`
+- ✅ 硬条件筛选（学历、经验年限）：`lib/services/hard-condition-filter.ts`（注意：`conditions` 在筛选队列中是死参数，仅候选人池列表过滤时生效）
 - ✅ 规则打标（985/211、大厂背景）：`lib/services/tag-detector.ts`
 - ✅ 重试策略、路由逻辑、阈值判断：显式代码
 - ❌ 不要让 AI 决定"这个简历是否合格"
@@ -148,7 +149,7 @@ git push origin feat/your-feature
 
 ## 设计令牌
 
-设计令牌统一在 `app/globals.css` 的 `:root` 中定义。**石墨主题**配色（极简 · 高级）：
+设计令牌在 `app/globals.css` 的 `:root`（浅色）与 `.dark`（深色）中定义。**石墨主题**配色（极简 · 高级，下表为浅色值）：
 
 | 令牌 | HSL | 对应色 |
 |------|-----|--------|
@@ -160,7 +161,7 @@ git push origin feat/your-feature
 | `--info` | 210 80% 50% | 蓝（信息/进行中） |
 | `--sidebar` | 220 12% 12% | 深石墨侧边栏 |
 
-新增颜色请先确认是否能用现有令牌复用，避免引入新色值。完整令牌清单与 UI 迭代计划见 `ui重新设计.md`（重构批次 B12 执行子文档）。
+新增颜色请先确认是否能用现有令牌复用，避免引入新色值。深色模式需同步在 `.dark` 添加对应覆盖。历史 UI 迭代清单见 `ui重新设计.md` / `ui视觉升级建议.md`（已归档）。
 
 ---
 
@@ -223,7 +224,7 @@ npm run test:watch # 监听模式
 2. 更新 README 中的功能清单
 3. 创建 Git Tag：`git tag v0.x.0`
 4. 推送 Tag：`git push origin v0.x.0`
-5. GitHub Actions 自动构建并发布 npm 包（可选）
+5. 本仓库为 private 项目，不发布 npm 包；GitHub Actions 只跑 typecheck / lint / 单测 / 构建 / 浏览器冒烟
 
 ---
 
